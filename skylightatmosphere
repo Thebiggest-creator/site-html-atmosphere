@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atmosfera Terrestre</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:ital,wght@0,200;0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100%;font-family:'Exo 2',sans-serif;color:#e8f4ff;overflow-x:hidden;background:#020010;}
+body{background:radial-gradient(ellipse 120% 80% at 50% -10%,#1a0050 0%,transparent 60%),radial-gradient(ellipse 80% 60% at 80% 30%,#001a5a 0%,transparent 50%),radial-gradient(ellipse 60% 40% at 20% 70%,#003080 0%,transparent 50%),linear-gradient(180deg,#020010 0%,#04082a 30%,#061545 55%,#0a2a7a 80%,#1466bb 100%);}
+
+/* ── CUSTOM CURSOR ── */
+*{cursor:none!important;}
+#cursor{position:fixed;width:20px;height:20px;border:2px solid rgba(100,200,255,.8);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s ease,width .2s,height .2s,background .2s;mix-blend-mode:screen;}
+#cursor.big{width:50px;height:50px;background:rgba(80,160,255,.1);}
+#cursor-dot{position:fixed;width:4px;height:4px;background:#80d8ff;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+
+/* ── STARS ── */
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.s{position:absolute;border-radius:50%;background:#fff;animation:tw ease-in-out infinite;}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:1;transform:scale(1.6)}}
+.shoot{position:fixed;width:120px;height:1.5px;background:linear-gradient(90deg,rgba(255,255,255,.9),transparent);pointer-events:none;animation:shoot 1.2s ease-out forwards;z-index:1;}
+@keyframes shoot{0%{opacity:1;transform:rotate(var(--a)) translate(0,0)}100%{opacity:0;transform:rotate(var(--a)) translate(400px,0)}}
+
+/* ── NEBULAS ── */
+.nebula{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(90px);opacity:.1;animation:drift 22s ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,35px) scale(1.2)}}
+
+/* ── NAVBAR ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(2,0,16,.9) 0%,transparent 100%);backdrop-filter:blur(10px);}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:.2em;color:rgba(130,200,255,.8);}
+.nav-links{display:flex;gap:6px;}
+.nav-btn{padding:6px 14px;border-radius:20px;border:1px solid rgba(80,160,255,.3);background:rgba(80,160,255,.08);color:rgba(160,220,255,.8);font-family:'Exo 2',sans-serif;font-size:.78rem;font-weight:300;letter-spacing:.1em;transition:all .25s;}
+.nav-btn:hover{background:rgba(80,160,255,.2);border-color:rgba(80,160,255,.6);color:#fff;}
+.nav-btn.active-nav{background:rgba(80,160,255,.25);border-color:rgba(100,180,255,.7);color:#fff;}
+
+/* ── SECTIONS ── */
+.section{display:none;min-height:100vh;padding-top:60px;}
+.section.visible{display:block;}
+
+/* ── HEADER ── */
+header{position:relative;z-index:10;text-align:center;padding:55px 20px 10px;}
+.title-wrap{position:relative;display:inline-block;}
+.title-wrap::before,.title-wrap::after{content:'';position:absolute;top:50%;width:clamp(40px,8vw,110px);height:1px;background:linear-gradient(90deg,transparent,rgba(100,200,255,.5));}
+.title-wrap::before{right:calc(100% + 16px);}
+.title-wrap::after{left:calc(100% + 16px);transform:scaleX(-1);}
+header h1{font-family:'Orbitron',sans-serif;font-size:clamp(2.2rem,7vw,5.2rem);font-weight:900;letter-spacing:.2em;background:linear-gradient(145deg,#80c8ff 0%,#fff 40%,#b0e8ff 70%,#6ab8ff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 40px rgba(80,180,255,.7));text-transform:uppercase;}
+header .sub{margin-top:10px;font-size:clamp(.75rem,2vw,1rem);font-weight:300;letter-spacing:.35em;text-transform:uppercase;color:rgba(160,220,255,.55);}
+.divider{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 0;width:min(500px,90vw);}
+.divider span{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(80,160,255,.3));}
+.divider i{color:rgba(80,160,255,.5);font-size:.7rem;letter-spacing:.2em;font-style:normal;}
+
+/* ── SCENE (Section 1) ── */
+.scene{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;padding:30px 0 40px;min-height:88vh;}
+.stack{position:relative;width:min(900px,94vw);height:min(900px,94vw);display:flex;align-items:center;justify-content:center;}
+
+/* ── LAYERS ── */
+.layer{position:absolute;top:50%;left:50%;border-radius:50%;transition:filter .4s ease,box-shadow .4s ease;}
+.layer.exo    {width:min(900px,94vw);height:min(900px,94vw);transform:translate(-50%,-50%);z-index:1;}
+.layer.termo  {width:min(740px,77vw);height:min(740px,77vw);transform:translate(-50%,-50%);z-index:2;}
+.layer.meso   {width:min(580px,60vw);height:min(580px,60vw);transform:translate(-50%,-50%);z-index:3;}
+.layer.estrato{width:min(420px,44vw);height:min(420px,44vw);transform:translate(-50%,-50%);z-index:4;}
+.layer.tropo  {width:min(260px,27vw);height:min(260px,27vw);transform:translate(-50%,-50%);z-index:5;}
+
+.ring{position:absolute;inset:0;border-radius:50%;transition:all .4s cubic-bezier(.23,1,.32,1);}
+.layer.exo .ring{background:radial-gradient(circle,rgba(90,10,160,.18) 0%,rgba(50,0,100,.08) 45%,transparent 72%);border:1.5px solid rgba(160,80,255,.2);box-shadow:0 0 80px rgba(120,40,200,.15),inset 0 0 120px rgba(80,0,160,.08);}
+.layer.termo .ring{background:radial-gradient(circle,rgba(10,20,90,.3) 0%,rgba(5,15,70,.15) 45%,transparent 72%);border:1.5px solid rgba(60,120,255,.22);box-shadow:0 0 70px rgba(40,80,220,.15),inset 0 0 100px rgba(30,60,180,.1);}
+.layer.meso .ring{background:radial-gradient(circle,rgba(10,35,140,.4) 0%,rgba(12,45,160,.2) 45%,transparent 72%);border:1.5px solid rgba(70,150,255,.28);box-shadow:0 0 60px rgba(50,120,240,.2),inset 0 0 90px rgba(40,100,210,.12);}
+.layer.estrato .ring{background:radial-gradient(circle,rgba(20,80,190,.55) 0%,rgba(25,95,210,.3) 45%,transparent 72%);border:1.5px solid rgba(90,170,255,.35);box-shadow:0 0 60px rgba(60,150,255,.25),inset 0 0 80px rgba(50,130,240,.15);}
+.layer.tropo .ring{background:radial-gradient(circle at 40% 38%,rgba(80,180,255,.75) 0%,rgba(50,140,230,.55) 40%,rgba(30,100,200,.35) 72%);border:1.5px solid rgba(140,210,255,.5);box-shadow:0 0 80px rgba(100,190,255,.5),inset 0 0 70px rgba(80,170,255,.3);}
+.layer.exo:hover .ring,.layer.exo.active .ring{border-color:rgba(200,120,255,.7);box-shadow:0 0 150px rgba(180,60,255,.55),0 0 300px rgba(120,0,200,.2),inset 0 0 150px rgba(160,40,255,.15);filter:brightness(1.3);}
+.layer.termo:hover .ring,.layer.termo.active .ring{border-color:rgba(100,170,255,.75);box-shadow:0 0 130px rgba(60,130,255,.6),inset 0 0 130px rgba(50,110,255,.18);filter:brightness(1.3);}
+.layer.meso:hover .ring,.layer.meso.active .ring{border-color:rgba(120,190,255,.8);box-shadow:0 0 120px rgba(70,160,255,.65),inset 0 0 120px rgba(60,140,255,.2);filter:brightness(1.3);}
+.layer.estrato:hover .ring,.layer.estrato.active .ring{border-color:rgba(150,210,255,.9);box-shadow:0 0 120px rgba(80,180,255,.7),inset 0 0 110px rgba(70,160,255,.22);filter:brightness(1.3);}
+.layer.tropo:hover .ring,.layer.tropo.active .ring{border-color:rgba(200,240,255,1);box-shadow:0 0 140px rgba(140,220,255,.85),inset 0 0 100px rgba(120,210,255,.4);filter:brightness(1.35);}
+
+/* aurora on exo */
+.layer.exo.active .ring::after,.layer.exo:hover .ring::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(transparent 0deg,rgba(140,40,255,.15) 60deg,rgba(80,200,255,.15) 120deg,rgba(40,255,180,.1) 180deg,transparent 220deg,rgba(160,60,255,.12) 300deg,transparent 360deg);animation:aurora 7s linear infinite;}
+@keyframes aurora{to{transform:rotate(360deg)}}
+
+/* deco rings */
+.deco{position:absolute;inset:0;border-radius:50%;pointer-events:none;}
+.deco::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1px dashed rgba(255,255,255,.05);animation:spin 50s linear infinite;}
+.layer.termo .deco::before{animation-duration:65s;animation-direction:reverse;}
+.layer.meso .deco::before{animation-duration:45s;}
+.layer.estrato .deco::before{animation-duration:30s;animation-direction:reverse;}
+.layer.tropo .deco::before{animation-duration:20s;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── LABELS ── */
+.label{position:absolute;display:flex;flex-direction:column;align-items:center;pointer-events:none;gap:4px;}
+.layer.exo .label   {top:6%;}
+.layer.termo .label {top:6%;}
+.layer.meso .label  {top:7%;}
+.layer.estrato .label{top:8%;}
+.layer.tropo .label {top:13%;}
+.lname{font-family:'Orbitron',sans-serif;font-size:clamp(.75rem,2.2vw,1.3rem);font-weight:700;letter-spacing:.12em;color:#fff;text-shadow:0 0 22px rgba(140,210,255,.9),0 0 50px rgba(100,180,255,.4);white-space:nowrap;}
+.lkm{font-size:clamp(.55rem,1.6vw,.9rem);font-weight:300;color:rgba(170,220,255,.65);letter-spacing:.1em;}
+
+/* ── SATELLITES ── */
+.sat-orbit{position:absolute;top:50%;left:50%;border-radius:50%;pointer-events:none;}
+.sat{position:absolute;font-size:clamp(.9rem,2vw,1.4rem);animation:orb linear infinite;top:50%;transform-origin:0 0;}
+@keyframes orb{from{transform:rotate(0deg) translateX(var(--r)) rotate(0deg)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+
+/* ── EARTH ── */
+.earth{position:absolute;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100px,10vw);height:min(100px,10vw);border-radius:50%;background:radial-gradient(circle at 38% 35%,#62b872,#1d6035,#0c2318);box-shadow:0 0 0 2px rgba(80,200,110,.25),0 0 35px rgba(50,160,80,.5),inset -8px -6px 24px rgba(0,0,0,.7);pointer-events:none;overflow:hidden;}
+.earth::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.15) 0%,transparent 50%);}
+.earth-e{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(1.4rem,4vw,2.6rem);}
+
+/* ── TOOLTIP POPUP ── */
+.tooltip{position:fixed;background:rgba(2,8,40,.95);border:1px solid rgba(80,160,255,.35);border-radius:12px;padding:10px 14px;font-size:.8rem;color:rgba(200,235,255,.9);pointer-events:none;z-index:600;opacity:0;transition:opacity .2s;max-width:180px;text-align:center;backdrop-filter:blur(12px);}
+.tooltip.show{opacity:1;}
+
+/* ── HINT ── */
+.hint{position:relative;z-index:10;text-align:center;margin-top:-20px;padding-bottom:30px;font-size:clamp(.7rem,1.8vw,.9rem);font-weight:300;color:rgba(130,200,255,.45);letter-spacing:.18em;text-transform:uppercase;animation:pulse 2.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.95}}
+
+/* ── PANEL ── */
+.panel{position:fixed;top:50%;right:30px;transform:translateY(-50%) translateX(115%);width:min(410px,88vw);background:rgba(2,8,35,.94);backdrop-filter:blur(28px);border:1px solid rgba(80,160,255,.25);border-radius:24px;padding:30px 26px 26px;z-index:300;transition:transform .5s cubic-bezier(.23,1,.32,1),opacity .4s;opacity:0;box-shadow:0 30px 100px rgba(0,0,40,.9),0 0 60px rgba(30,100,255,.12);max-height:88vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(80,160,255,.3) transparent;}
+.panel::-webkit-scrollbar{width:4px;}
+.panel::-webkit-scrollbar-thumb{background:rgba(80,160,255,.3);border-radius:2px;}
+.panel.show{transform:translateY(-50%) translateX(0);opacity:1;}
+.panel::before{content:'';position:absolute;top:0;left:26px;right:26px;height:2px;border-radius:0 0 2px 2px;background:var(--panel-accent,linear-gradient(90deg,#8040ff,#4080ff));}
+.panel-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(80,160,255,.15);}
+.p-ico{width:54px;height:54px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.7rem;border:1px solid rgba(80,160,255,.2);background:rgba(10,20,60,.8);}
+.p-nm{font-family:'Orbitron',sans-serif;font-size:clamp(1rem,2.8vw,1.3rem);font-weight:700;color:#fff;letter-spacing:.08em;}
+.p-sub{font-size:.76rem;font-weight:300;color:rgba(150,210,255,.6);margin-top:3px;letter-spacing:.07em;}
+.xbtn{position:absolute;top:16px;right:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(160,210,255,.7);width:28px;height:28px;border-radius:50%;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.xbtn:hover{background:rgba(255,255,255,.12);color:#fff;}
+.psec{margin-bottom:16px;}
+.psec-t{font-family:'Orbitron',sans-serif;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(80,170,255,.8);margin-bottom:7px;}
+.ptxt{font-size:.9rem;line-height:1.7;font-weight:300;color:rgba(210,235,255,.9);}
+.temp-pill{display:inline-flex;align-items:center;gap:8px;padding:5px 16px;border-radius:30px;background:rgba(255,150,50,.1);border:1px solid rgba(255,150,50,.28);color:rgba(255,210,130,.95);font-size:.88rem;font-weight:600;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
+.tag{padding:3px 11px;border-radius:20px;font-size:.76rem;border:1px solid rgba(80,160,255,.28);background:rgba(80,160,255,.09);color:rgba(180,225,255,.9);}
+.cur{display:flex;gap:9px;font-size:.87rem;font-weight:300;color:rgba(200,232,255,.85);line-height:1.6;padding:6px 0;border-bottom:1px solid rgba(80,160,255,.07);}
+.cur:last-child{border-bottom:none;}
+.cur-dot{flex-shrink:0;margin-top:5px;width:6px;height:6px;border-radius:50%;background:rgba(80,160,255,.6);box-shadow:0 0 8px rgba(80,160,255,.5);}
+
+/* ── COMPOSITION BAR CHART in panel ── */
+.comp-bar-wrap{margin-top:8px;}
+.comp-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.comp-bar-label{font-size:.76rem;color:rgba(170,220,255,.8);width:90px;flex-shrink:0;}
+.comp-bar-track{flex:1;height:8px;background:rgba(80,160,255,.1);border-radius:4px;overflow:hidden;}
+.comp-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#3070cc,#70c0ff);width:0%;transition:width 1s cubic-bezier(.23,1,.32,1);}
+.comp-bar-val{font-size:.72rem;color:rgba(140,200,255,.7);width:38px;text-align:right;flex-shrink:0;}
+
+/* ── SECTION 2: ALTITUDE EXPLORER ── */
+#sec-altitude{background:transparent;}
+.alt-page{max-width:900px;margin:0 auto;padding:80px 24px 60px;}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.4rem,4vw,2.4rem);font-weight:700;letter-spacing:.12em;background:linear-gradient(135deg,#80c8ff,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 20px rgba(80,180,255,.5));margin-bottom:8px;}
+.sec-sub{font-size:.9rem;font-weight:300;color:rgba(160,220,255,.6);letter-spacing:.15em;text-transform:uppercase;margin-bottom:40px;}
+.alt-explorer{display:grid;grid-template-columns:1fr 2fr;gap:30px;align-items:start;}
+@media(max-width:700px){.alt-explorer{grid-template-columns:1fr;}}
+.alt-slider-wrap{background:rgba(5,15,50,.7);border:1px solid rgba(80,160,255,.2);border-radius:18px;padding:24px;backdrop-filter:blur(10px);}
+.alt-slider-label{font-family:'Orbitron',sans-serif;font-size:.65rem;letter-spacing:.2em;color:rgba(80,170,255,.8);text-transform:uppercase;margin-bottom:14px;}
+.alt-value{font-family:'Orbitron',sans-serif;font-size:2.6rem;font-weight:900;color:#fff;text-shadow:0 0 30px rgba(100,200,255,.6);line-height:1;}
+.alt-unit{font-size:.9rem;color:rgba(160,220,255,.6);margin-top:4px;font-weight:300;}
+.alt-layer-badge{margin-top:14px;padding:7px 14px;border-radius:10px;font-size:.85rem;font-weight:600;letter-spacing:.08em;text-align:center;transition:all .4s;}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:rgba(80,160,255,.2);margin-top:20px;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#70b8ff,#4080ee);box-shadow:0 0 10px rgba(80,160,255,.6);transition:transform .2s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25);}
+.alt-info-card{background:rgba(5,15,50,.7);border:1px solid rgba(80,160,255,.2);border-radius:18px;padding:24px;backdrop-filter:blur(10px);}
+.alt-fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
+.alt-fact{background:rgba(80,160,255,.07);border:1px solid rgba(80,160,255,.15);border-radius:12px;padding:14px;text-align:center;}
+.alt-fact-val{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:700;color:#fff;text-shadow:0 0 15px rgba(100,200,255,.5);}
+.alt-fact-label{font-size:.73rem;color:rgba(150,210,255,.65);margin-top:4px;font-weight:300;}
+.what-here{margin-top:18px;}
+.what-here-title{font-family:'Orbitron',sans-serif;font-size:.65rem;letter-spacing:.2em;color:rgba(80,170,255,.8);text-transform:uppercase;margin-bottom:10px;}
+.what-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(80,160,255,.06);border:1px solid rgba(80,160,255,.12);margin-bottom:6px;font-size:.85rem;font-weight:300;color:rgba(200,235,255,.85);}
+.what-item span:first-child{font-size:1.2rem;}
+
+/* ── SECTION 3: QUIZ ── */
+#sec-quiz{background:transparent;}
+.quiz-page{max-width:700px;margin:0 auto;padding:80px 24px 60px;}
+.quiz-box{background:rgba(4,12,45,.9);border:1px solid rgba(80,160,255,.25);border-radius:24px;padding:36px;backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,40,.7);}
+.quiz-box::before{content:'';position:absolute;top:0;left:30px;right:30px;height:2px;background:linear-gradient(90deg,#4060cc,#60c0ff);border-radius:0 0 2px 2px;}
+.quiz-box{position:relative;}
+.quiz-progress{display:flex;gap:6px;margin-bottom:28px;}
+.qp-dot{flex:1;height:4px;border-radius:2px;background:rgba(80,160,255,.2);transition:background .4s;}
+.qp-dot.done{background:linear-gradient(90deg,#4060cc,#60c0ff);}
+.qp-dot.current{background:rgba(100,180,255,.6);animation:qblink 1s ease-in-out infinite;}
+@keyframes qblink{0%,100%{opacity:.6}50%{opacity:1}}
+.quiz-q-num{font-family:'Orbitron',sans-serif;font-size:.65rem;letter-spacing:.25em;color:rgba(80,170,255,.7);text-transform:uppercase;margin-bottom:10px;}
+.quiz-q{font-size:clamp(1rem,2.5vw,1.25rem);font-weight:400;line-height:1.6;color:#fff;margin-bottom:24px;min-height:60px;}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:500px){.quiz-opts{grid-template-columns:1fr;}}
+.qopt{padding:13px 16px;border-radius:12px;border:1px solid rgba(80,160,255,.25);background:rgba(80,160,255,.07);color:rgba(200,235,255,.9);font-size:.9rem;font-family:'Exo 2',sans-serif;font-weight:300;text-align:left;transition:all .25s;line-height:1.4;}
+.qopt:hover{background:rgba(80,160,255,.18);border-color:rgba(100,180,255,.5);}
+.qopt.correct{background:rgba(40,200,100,.2)!important;border-color:rgba(40,220,100,.6)!important;color:#7fffa8!important;}
+.qopt.wrong{background:rgba(220,60,60,.2)!important;border-color:rgba(220,80,80,.5)!important;color:#ff9090!important;}
+.qopt.disabled{pointer-events:none;}
+.quiz-feedback{margin-top:16px;padding:12px 16px;border-radius:10px;font-size:.88rem;line-height:1.5;font-weight:300;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.ok{background:rgba(40,200,100,.1);border:1px solid rgba(40,200,100,.3);color:#7fffa8;}
+.quiz-feedback.err{background:rgba(220,60,60,.1);border:1px solid rgba(220,80,80,.3);color:#ff9090;}
+.quiz-next{margin-top:20px;padding:11px 28px;border-radius:30px;border:1px solid rgba(100,180,255,.4);background:rgba(80,160,255,.15);color:#c0e8ff;font-family:'Exo 2',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.08em;transition:all .3s;display:none;}
+.quiz-next.show{display:inline-flex;align-items:center;gap:8px;}
+.quiz-next:hover{background:rgba(80,160,255,.3);border-color:rgba(120,200,255,.7);}
+.quiz-score{text-align:center;padding:20px 0;display:none;}
+.quiz-score.show{display:block;}
+.score-big{font-family:'Orbitron',sans-serif;font-size:4rem;font-weight:900;background:linear-gradient(135deg,#80c8ff,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px rgba(80,180,255,.7));}
+.score-msg{font-size:1.1rem;font-weight:300;color:rgba(180,230,255,.8);margin:10px 0 24px;}
+.quiz-restart{padding:12px 32px;border-radius:30px;border:1px solid rgba(100,180,255,.4);background:rgba(80,160,255,.15);color:#c0e8ff;font-family:'Exo 2',sans-serif;font-size:.9rem;font-weight:600;transition:all .3s;}
+.quiz-restart:hover{background:rgba(80,160,255,.3);}
+
+/* ── SECTION 4: COMPARAÇÃO ── */
+#sec-compare{background:transparent;}
+.compare-page{max-width:900px;margin:0 auto;padding:80px 24px 60px;}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:10px;}
+.ccard{background:rgba(4,12,45,.85);border:1px solid rgba(80,160,255,.22);border-radius:18px;padding:22px;backdrop-filter:blur(12px);transition:all .35s;position:relative;overflow:hidden;}
+.ccard::after{content:'';position:absolute;inset:0;border-radius:18px;background:var(--cc,rgba(80,160,255,.04));opacity:0;transition:opacity .3s;}
+.ccard:hover{transform:translateY(-5px);box-shadow:0 20px 60px rgba(0,0,50,.7),0 0 40px var(--cg,rgba(80,160,255,.2));}
+.ccard:hover::after{opacity:1;}
+.ccard-icon{font-size:2.2rem;margin-bottom:12px;filter:drop-shadow(0 0 10px rgba(100,200,255,.4));}
+.ccard-name{font-family:'Orbitron',sans-serif;font-size:.95rem;font-weight:700;color:#fff;letter-spacing:.08em;margin-bottom:4px;}
+.ccard-alt{font-size:.75rem;font-weight:300;color:rgba(160,220,255,.6);letter-spacing:.08em;margin-bottom:14px;}
+.ccard-stat{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(80,160,255,.1);}
+.ccard-stat:last-child{border-bottom:none;}
+.cstat-label{font-size:.77rem;color:rgba(150,210,255,.7);}
+.cstat-val{font-size:.83rem;font-weight:600;color:rgba(200,235,255,.95);}
+.ccard-bar{margin-top:12px;}
+.ccard-bar-label{font-size:.7rem;color:rgba(150,210,255,.6);margin-bottom:4px;}
+.ccard-bar-track{width:100%;height:6px;background:rgba(80,160,255,.1);border-radius:3px;overflow:hidden;}
+.ccard-bar-fill{height:100%;border-radius:3px;background:var(--cb,linear-gradient(90deg,#3070cc,#70c0ff));width:0%;transition:width 1.2s cubic-bezier(.23,1,.32,1);}
+
+/* ── SECTION 5: FENÔMENOS ── */
+#sec-fenomenos{background:transparent;}
+.fen-page{max-width:900px;margin:0 auto;padding:80px 24px 60px;}
+.fen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:10px;}
+.fcard{background:rgba(4,12,45,.85);border:1px solid rgba(80,160,255,.2);border-radius:18px;padding:22px;backdrop-filter:blur(12px);transition:all .35s;position:relative;overflow:hidden;}
+.fcard:hover{transform:translateY(-6px);box-shadow:0 24px 70px rgba(0,0,60,.7),0 0 50px rgba(80,160,255,.2);}
+.fcard-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.fcard-ico{font-size:2rem;filter:drop-shadow(0 0 12px rgba(100,200,255,.5));}
+.fcard-title{font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700;color:#fff;letter-spacing:.07em;}
+.fcard-layer{font-size:.7rem;font-weight:300;color:rgba(150,210,255,.6);margin-top:2px;letter-spacing:.08em;}
+.fcard-desc{font-size:.86rem;font-weight:300;line-height:1.65;color:rgba(200,235,255,.85);}
+.fcard-fun{margin-top:12px;padding:8px 12px;border-radius:8px;background:rgba(80,160,255,.08);border-left:3px solid rgba(80,160,255,.4);font-size:.8rem;font-weight:300;color:rgba(170,220,255,.8);font-style:italic;}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:10;text-align:center;padding:20px;font-size:.75rem;font-weight:300;color:rgba(120,180,255,.3);letter-spacing:.15em;border-top:1px solid rgba(80,160,255,.08);}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  .panel{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;max-height:60vh;border-radius:22px 22px 0 0;transform:translateY(105%);right:0;}
+  .panel.show{transform:translateY(0);}
+  .nav-links{gap:4px;}
+  .nav-btn{padding:5px 10px;font-size:.72rem;}
+}
+@media(max-width:500px){
+  .nav-logo{display:none;}
+  .nav-links{width:100%;justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="starfield"></div>
+<div class="nebula" style="width:500px;height:400px;background:#3020a0;top:5%;left:5%;animation-duration:22s;"></div>
+<div class="nebula" style="width:400px;height:300px;background:#005090;top:20%;right:10%;animation-duration:18s;animation-delay:-8s;"></div>
+<div class="nebula" style="width:350px;height:350px;background:#0040a0;bottom:20%;left:15%;animation-duration:25s;animation-delay:-12s;"></div>
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌍 ATMOSFERA</div>
+  <div class="nav-links">
+    <button class="nav-btn active-nav" onclick="showSection('sec-main')">Camadas</button>
+    <button class="nav-btn" onclick="showSection('sec-altitude')">Altitude</button>
+    <button class="nav-btn" onclick="showSection('sec-compare')">Comparar</button>
+    <button class="nav-btn" onclick="showSection('sec-fenomenos')">Fenômenos</button>
+    <button class="nav-btn" onclick="showSection('sec-quiz')">Quiz</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ SECTION 1: CAMADAS ═══════════════════════════════ -->
+<div id="sec-main" class="section visible">
+  <header>
+    <div class="title-wrap"><h1>Atmosfera</h1></div>
+    <p class="sub">As Camadas Protetoras da Terra</p>
+    <div class="divider"><span></span><i>✦ EXPLORAÇÃO INTERATIVA ✦</i><span style="transform:scaleX(-1)"></span></div>
+  </header>
+  <div class="scene">
+    <div class="stack" id="stack">
+
+      <div class="layer exo" data-key="exo">
+        <div class="ring"><div class="deco"></div></div>
+        <div class="label"><span class="lname">Exosfera</span><span class="lkm">700 – 10.000 km</span></div>
+      </div>
+      <div class="layer termo" data-key="termo">
+        <div class="ring"><div class="deco"></div></div>
+        <div class="label"><span class="lname">Termosfera</span><span class="lkm">80 – 700 km</span></div>
+      </div>
+      <div class="layer meso" data-key="meso">
+        <div class="ring"><div class="deco"></div></div>
+        <div class="label"><span class="lname">Mesosfera</span><span class="lkm">50 – 80 km</span></div>
+      </div>
+      <div class="layer estrato" data-key="estrato">
+        <div class="ring"><div class="deco"></div></div>
+        <div class="label"><span class="lname">Estratosfera</span><span class="lkm">12 – 50 km</span></div>
+      </div>
+      <div class="layer tropo" data-key="tropo">
+        <div class="ring"><div class="deco"></div></div>
+        <div class="label"><span class="lname">Troposfera</span><span class="lkm">0 – 12 km</span></div>
+      </div>
+
+      <!-- Satellites -->
+      <div class="sat-orbit" id="satContainer"></div>
+
+      <div class="earth"><div class="earth-e">🌍</div></div>
+    </div>
+  </div>
+  <p class="hint">✦ Passe o cursor sobre cada camada · Satélites orbitam em tempo real ✦</p>
+</div>
+
+<!-- ═══════════════════════════════ SECTION 2: ALTITUDE ═══════════════════════════════ -->
+<div id="sec-altitude" class="section">
+  <div class="alt-page">
+    <div class="sec-title">Explorador de Altitude</div>
+    <div class="sec-sub">Arraste o controle para explorar</div>
+    <div class="alt-explorer">
+      <div class="alt-slider-wrap">
+        <div class="alt-slider-label">Altitude Atual</div>
+        <div class="alt-value" id="altVal">0</div>
+        <div class="alt-unit">km acima do nível do mar</div>
+        <input type="range" min="0" max="600" value="0" id="altSlider" oninput="updateAlt(this.value)">
+        <div class="alt-layer-badge" id="altBadge">Troposfera</div>
+      </div>
+      <div class="alt-info-card">
+        <div class="psec-t" style="font-family:'Orbitron',sans-serif;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(80,170,255,.8);margin-bottom:10px;">Condições nesta altitude</div>
+        <div class="alt-fact-grid" id="altFacts"></div>
+        <div class="what-here">
+          <div class="what-here-title">O que há aqui</div>
+          <div id="whatHere"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SECTION 3: COMPARAR ═══════════════════════════════ -->
+<div id="sec-compare" class="section">
+  <div class="compare-page">
+    <div class="sec-title">Comparar Camadas</div>
+    <div class="sec-sub">Dados e estatísticas de cada camada</div>
+    <div class="compare-grid" id="compareGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SECTION 4: FENÔMENOS ═══════════════════════════════ -->
+<div id="sec-fenomenos" class="section">
+  <div class="fen-page">
+    <div class="sec-title">Fenômenos Atmosféricos</div>
+    <div class="sec-sub">Eventos e maravilhas da atmosfera</div>
+    <div class="fen-grid" id="fenGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ SECTION 5: QUIZ ═══════════════════════════════ -->
+<div id="sec-quiz" class="section">
+  <div class="quiz-page">
+    <div class="sec-title">Quiz Atmosférico</div>
+    <div class="sec-sub">Teste seus conhecimentos</div>
+    <div class="quiz-box">
+      <div class="quiz-progress" id="qProgress"></div>
+      <div id="quizContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div class="panel" id="panel">
+  <button class="xbtn" onclick="closePanel()">✕</button>
+  <div class="panel-head">
+    <div class="p-ico" id="pIco"></div>
+    <div><div class="p-nm" id="pNm"></div><div class="p-sub" id="pSub"></div></div>
+  </div>
+  <div id="pBody"></div>
+</div>
+
+<footer>🌍 Atmosfera Terrestre &nbsp;·&nbsp; NASA · NOAA · ESA</footer>
+
+<script>
+/* ════════ CURSOR ════════ */
+const cur=document.getElementById('cursor'),cdot=document.getElementById('cursor-dot');
+let mx=0,my=0,dx=0,dy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cdot.style.left=mx+'px';cdot.style.top=my+'px';});
+function animCursor(){dx+=(mx-dx)*.15;dy+=(my-dy)*.15;cur.style.left=dx+'px';cur.style.top=dy+'px';requestAnimationFrame(animCursor);}
+animCursor();
+document.querySelectorAll('.layer,.nav-btn,.qopt,.quiz-next,.quiz-restart,.xbtn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cur.classList.add('big'));
+  el.addEventListener('mouseleave',()=>cur.classList.remove('big'));
+});
+
+/* ════════ STARS ════════ */
+const sf=document.getElementById('starfield');
+for(let i=0;i<160;i++){const s=document.createElement('div');s.className='s';const sz=Math.random()*2.8+.4;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*55}%;animation-duration:${Math.random()*5+2}s;animation-delay:${Math.random()*6}s;`;sf.appendChild(s);}
+function shootStar(){const el=document.createElement('div');el.className='shoot';const angle=Math.random()*40+20;el.style.cssText=`--a:${angle}deg;left:${Math.random()*70}%;top:${Math.random()*40}%;`;document.body.appendChild(el);setTimeout(()=>el.remove(),1500);}
+shootStar();setInterval(shootStar,6000+Math.random()*4000);
+
+/* ════════ SECTION NAVIGATION ════════ */
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{
+    const ids=['sec-main','sec-altitude','sec-compare','sec-fenomenos','sec-quiz'];
+    b.classList.toggle('active-nav',ids[i]===id);
+  });
+  closePanel();
+  if(id==='sec-compare') initCompare();
+  if(id==='sec-quiz') initQuiz();
+  if(id==='sec-altitude') updateAlt(0);
+  if(id==='sec-fenomenos') initFenomenos();
+  window.scrollTo(0,0);
+}
+
+/* ════════ DATA ════════ */
+const DATA={
+  exo:{name:'Exosfera',alt:'700 – 10.000 km',icon:'🌌',accent:'linear-gradient(90deg,#7020c0,#4060d0)',iconBg:'rgba(80,10,150,.45)',temp:'−270 °C a +1.700 °C',tempMin:-270,tempMax:1700,pct:95,color:'#9040e0',gradient:'linear-gradient(90deg,#7020c0,#9040e0)',
+    desc:'A exosfera é a fronteira entre a atmosfera e o espaço cósmico. O ar é tão rarefeito que as partículas raramente colidem — seguem trajetórias balísticas ao redor da Terra. Satélites, telescópios espaciais e a ISS orbitam aqui.',
+    comp:[{n:'Hidrogênio H',v:60},{n:'Hélio He',v:30},{n:'Oxigênio O',v:8},{n:'Outros',v:2}],
+    curi:['A ISS orbita a ~400 km, completando uma volta a cada 90 min.','Partículas podem "escapar" para o espaço — escape atmosférico.','Sem fronteira superior definida — dissolve-se no vácuo gradualmente.','Satélites geoestacionários (TV/GPS) ficam a ~36.000 km aqui dentro.']},
+  termo:{name:'Termosfera',alt:'80 – 700 km',icon:'🌠',accent:'linear-gradient(90deg,#1a3acc,#3080ff)',iconBg:'rgba(20,50,180,.45)',temp:'−90 °C a +2.500 °C',tempMin:-90,tempMax:2500,pct:75,color:'#3070e0',gradient:'linear-gradient(90deg,#1a3acc,#3080ff)',
+    desc:'Absorve radiação UV e raios X do Sol, elevando temperaturas a extremos. Porém a densidade é tão baixa que não há transferência térmica significativa. É o palco das auroras polares e da ionosfera.',
+    comp:[{n:'O⁺ ionizado',v:45},{n:'N₂⁺ ionizado',v:35},{n:'O₂ molecular',v:12},{n:'N₂ molecular',v:8}],
+    curi:['Auroras Boreais e Austrais ocorrem entre 100–300 km aqui.','A ionosfera reflete ondas AM — permite rádio intercontinental.','Apesar das "altas temperaturas", você sentiria frio intenso aqui.','O Telescópio Hubble orbita a ~550 km, nesta camada.']},
+  meso:{name:'Mesosfera',alt:'50 – 80 km',icon:'☄️',accent:'linear-gradient(90deg,#1050cc,#40a0ff)',iconBg:'rgba(15,50,170,.45)',temp:'−2 °C a −90 °C',tempMin:-90,tempMax:-2,pct:55,color:'#4090d0',gradient:'linear-gradient(90deg,#1050cc,#40a0ff)',
+    desc:'A camada mais fria da atmosfera. A temperatura cai abruptamente com a altitude. Aqui a maioria dos meteoros e detritos espaciais se incendeia — criando as "estrelas cadentes".',
+    comp:[{n:'N₂',v:78},{n:'O₂',v:21},{n:'O₃ residual',v:0.8},{n:'Outros',v:0.2}],
+    curi:['Camada mais fria: até −90°C na mesopausa.','Praticamente todos os meteoros desintegram-se aqui.','Nuvens noctilucentes (NLC) formam-se a ~82 km.','Camada mais difícil de estudar — inacessível a balões e satélites.']},
+  estrato:{name:'Estratosfera',alt:'12 – 50 km',icon:'🛡️',accent:'linear-gradient(90deg,#1870d0,#50c0ff)',iconBg:'rgba(20,90,190,.45)',temp:'−56 °C a −2 °C',tempMin:-56,tempMax:-2,pct:38,color:'#3090cc',gradient:'linear-gradient(90deg,#1870d0,#50c0ff)',
+    desc:'Abriga a camada de ozônio — escudo que absorve 99% da radiação UV nociva. Temperatura aumenta com a altitude (oposto da troposfera). Aviões comerciais cruzam sua base.',
+    comp:[{n:'N₂',v:78},{n:'O₂',v:21},{n:'Ar Argônio',v:0.93},{n:'O₃ ozônio',v:0.07}],
+    curi:['A camada de ozônio absorve 97–99% da radiação UV solar.','Aviões cruzam entre 10–13 km de altitude aqui.','O "buraco" sazonal no ozônio forma-se aqui sobre a Antártida.','Felix Baumgartner saltou de 39 km aqui em 2012.']},
+  tropo:{name:'Troposfera',alt:'0 – 12 km',icon:'🌤️',accent:'linear-gradient(90deg,#2090dd,#80d8ff)',iconBg:'rgba(30,120,210,.5)',temp:'+15 °C a −56 °C',tempMin:-56,tempMax:15,pct:20,color:'#40b0e0',gradient:'linear-gradient(90deg,#2090dd,#80d8ff)',
+    desc:'Onde vivemos. Contém 80% da massa atmosférica e todo o vapor d\'água. Chuvas, tempestades, furacões e ventos — tudo acontece aqui. A temperatura cai com a altitude.',
+    comp:[{n:'N₂ nitrogênio',v:78.08},{n:'O₂ oxigênio',v:20.95},{n:'Ar argônio',v:0.93},{n:'CO₂ + outros',v:0.04}],
+    curi:['Contém ~80% da massa atmosférica total.','Temperatura cai ~6,5°C por km de altitude.','O Monte Everest (8.848 m) alcança seu topo.','Todo o ciclo da água — chuva, neve, granizo — ocorre aqui.']}
+};
+
+/* ════════ LAYER INTERACTION ════════ */
+let cur_key=null;
+function showPanel(key){
+  const d=DATA[key];if(!d)return;
+  cur_key=key;
+  document.getElementById('pNm').textContent=d.name;
+  document.getElementById('pSub').textContent=d.alt;
+  document.getElementById('pIco').textContent=d.icon;
+  document.getElementById('pIco').style.background=d.iconBg;
+  document.getElementById('panel').style.setProperty('--panel-accent',d.accent);
+  document.getElementById('pBody').innerHTML=`
+    <div class="psec"><div class="psec-t">Temperatura</div><span class="temp-pill">🌡 ${d.temp}</span></div>
+    <div class="psec"><div class="psec-t">Descrição</div><p class="ptxt">${d.desc}</p></div>
+    <div class="psec">
+      <div class="psec-t">Composição Principal</div>
+      <div class="comp-bar-wrap">${d.comp.map(c=>`
+        <div class="comp-bar-row">
+          <div class="comp-bar-label">${c.n}</div>
+          <div class="comp-bar-track"><div class="comp-bar-fill" data-w="${c.v > 50 ? 100 : c.v*1.2}" style="background:${d.gradient}"></div></div>
+          <div class="comp-bar-val">${c.v}%</div>
+        </div>`).join('')}</div>
+    </div>
+    <div class="psec"><div class="psec-t">Curiosidades</div>${d.curi.map(c=>`<div class="cur"><div class="cur-dot" style="background:${d.color};box-shadow:0 0 8px ${d.color}"></div><span>${c}</span></div>`).join('')}</div>
+  `;
+  document.getElementById('panel').classList.add('show');
+  document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('active',l.dataset.key===key));
+  setTimeout(()=>{document.querySelectorAll('.comp-bar-fill').forEach(b=>{b.style.width=b.dataset.w+'%';});},100);
+}
+function closePanel(){document.getElementById('panel').classList.remove('show');document.querySelectorAll('.layer').forEach(l=>l.classList.remove('active'));cur_key=null;}
+document.querySelectorAll('.layer').forEach(layer=>{
+  layer.addEventListener('mouseenter',()=>showPanel(layer.dataset.key));
+  layer.addEventListener('click',()=>{if(cur_key===layer.dataset.key)closePanel();else showPanel(layer.dataset.key);});
+});
+
+/* ════════ SATELLITES ════════ */
+const SATS=[
+  {emoji:'🛰️',r:52,dur:8,label:'ISS — 400 km',layer:'termo'},
+  {emoji:'🔭',r:60,dur:12,label:'Hubble — 547 km',layer:'termo'},
+  {emoji:'📡',r:43,dur:6,label:'Satélite GPS',layer:'estrato'},
+  {emoji:'🌤️',r:70,dur:18,label:'Satélite Meteorológico',layer:'exo'},
+];
+const satC=document.getElementById('satContainer');
+SATS.forEach((s,i)=>{
+  const el=document.createElement('div');
+  el.className='sat';
+  el.style.cssText=`--r:${s.r}%;font-size:clamp(.9rem,2vw,1.4rem);animation-duration:${s.dur}s;animation-delay:-${i*3}s;`;
+  el.textContent=s.emoji;
+  el.dataset.label=s.label;
+  el.style.pointerEvents='auto';
+  el.addEventListener('mouseenter',e=>{showTooltip(s.label,e);});
+  el.addEventListener('mouseleave',hideTooltip);
+  satC.appendChild(el);
+});
+
+/* ════════ TOOLTIP ════════ */
+const ttip=document.getElementById('tooltip');
+function showTooltip(text,e){ttip.textContent=text;ttip.classList.add('show');moveTip(e);}
+function hideTooltip(){ttip.classList.remove('show');}
+document.addEventListener('mousemove',e=>{if(ttip.classList.contains('show'))moveTip(e);});
+function moveTip(e){ttip.style.left=(e.clientX+14)+'px';ttip.style.top=(e.clientY-36)+'px';}
+
+/* ════════ ALTITUDE EXPLORER ════════ */
+const ALT_DATA=[
+  {max:12,  name:'Troposfera',color:'#3090dd',bg:'rgba(40,130,210,.2)',border:'rgba(40,160,255,.4)',
+   facts:[{l:'Temperatura',v:'+15°C a −56°C'},{l:'Pressão',v:'1013 → 200 hPa'},{l:'Densidade',v:'Alta'},{l:'Oxigênio',v:'Respirável'}],
+   items:[{i:'☁️',t:'Nuvens e clima'},{i:'✈️',t:'Aviões comerciais'},{i:'🏔️',t:'Montanhas'},{i:'🌧️',t:'Chuva e neve'}]},
+  {max:50,  name:'Estratosfera',color:'#2080d0',bg:'rgba(20,100,190,.2)',border:'rgba(30,140,255,.4)',
+   facts:[{l:'Temperatura',v:'−56°C a −2°C'},{l:'Pressão',v:'200 → 1 hPa'},{l:'Ozônio',v:'Camada protetora'},{l:'Oxigênio',v:'Raro'}],
+   items:[{i:'🛡️',t:'Camada de ozônio'},{i:'✈️',t:'Aviões supersônicos'},{i:'🎈',t:'Balões estratosféricos'},{i:'☀️',t:'UV absorvido'}]},
+  {max:80,  name:'Mesosfera',color:'#1060c0',bg:'rgba(10,70,170,.2)',border:'rgba(20,120,255,.4)',
+   facts:[{l:'Temperatura',v:'−2°C a −90°C'},{l:'Pressão',v:'< 1 hPa'},{l:'Meteoros',v:'Desintegram aqui'},{l:'Nuvens NLC',v:'~82 km'}],
+   items:[{i:'☄️',t:'Meteoros incendeiam'},{i:'🌌',t:'Nuvens noctilucentes'},{i:'🔬',t:'Difícil de estudar'},{i:'❄️',t:'Ponto mais frio'}]},
+  {max:700, name:'Termosfera',color:'#2050bb',bg:'rgba(10,40,160,.2)',border:'rgba(30,100,255,.4)',
+   facts:[{l:'Temperatura',v:'até +2.500°C'},{l:'Ionização',v:'Alta'},{l:'Auroras',v:'100–300 km'},{l:'Satélites',v:'ISS, Hubble'}],
+   items:[{i:'🌠',t:'Auroras polares'},{i:'🛰️',t:'Satélites em órbita'},{i:'📡',t:'Ionosfera (rádio)'},{i:'☀️',t:'Absorção UV/raio-X'}]},
+  {max:10000,name:'Exosfera',color:'#7030d0',bg:'rgba(80,10,150,.2)',border:'rgba(120,60,220,.4)',
+   facts:[{l:'Temperatura',v:'−270°C a +1700°C'},{l:'Densidade',v:'Quase zero'},{l:'Fronteira',v:'Com o espaço'},{l:'Satélites',v:'GPS, TV'}],
+   items:[{i:'🌌',t:'Quase espaço exterior'},{i:'🛰️',t:'Satélites geoestacionários'},{i:'⚛️',t:'H e He escapam'},{i:'🌙',t:'Fronteira com o vácuo'}]},
+];
+function getAltLayer(km){return ALT_DATA.find(l=>km<=l.max)||ALT_DATA[ALT_DATA.length-1];}
+function updateAlt(v){
+  const km=parseInt(v);
+  document.getElementById('altVal').textContent=km;
+  document.getElementById('altSlider').value=km;
+  const layer=getAltLayer(km);
+  const badge=document.getElementById('altBadge');
+  badge.textContent=layer.name;
+  badge.style.background=layer.bg;
+  badge.style.border=`1px solid ${layer.border}`;
+  badge.style.color=layer.color;
+  document.getElementById('altFacts').innerHTML=layer.facts.map(f=>`<div class="alt-fact"><div class="alt-fact-val">${f.v}</div><div class="alt-fact-label">${f.l}</div></div>`).join('');
+  document.getElementById('whatHere').innerHTML=layer.items.map(it=>`<div class="what-item"><span>${it.i}</span><span>${it.t}</span></div>`).join('');
+}
+
+/* ════════ COMPARE ════════ */
+function initCompare(){
+  const grid=document.getElementById('compareGrid');
+  if(grid.children.length>0)return;
+  const keys=['tropo','estrato','meso','termo','exo'];
+  const thicknesses=[20,12,9,22,37];
+  keys.forEach((k,i)=>{
+    const d=DATA[k];
+    const card=document.createElement('div');card.className='ccard';
+    card.style.setProperty('--cc',`${d.iconBg}30`);
+    card.style.setProperty('--cg',`${d.color}50`);
+    card.style.setProperty('--cb',d.gradient);
+    card.innerHTML=`
+      <div class="ccard-icon">${d.icon}</div>
+      <div class="ccard-name">${d.name}</div>
+      <div class="ccard-alt">${d.alt}</div>
+      <div class="ccard-stat"><span class="cstat-label">Temperatura</span><span class="cstat-val" style="color:${d.color}">${d.temp}</span></div>
+      <div class="ccard-stat"><span class="cstat-label">Espessura aprox.</span><span class="cstat-val">${thicknesses[i]} % da atmosfera</span></div>
+      <div class="ccard-stat"><span class="cstat-label">Componente principal</span><span class="cstat-val">${d.comp[0].n} (${d.comp[0].v}%)</span></div>
+      <div class="ccard-bar"><div class="ccard-bar-label">Espessura relativa</div><div class="ccard-bar-track"><div class="ccard-bar-fill" data-w="${thicknesses[i]*4}"></div></div></div>
+    `;
+    grid.appendChild(card);
+  });
+  setTimeout(()=>{document.querySelectorAll('.ccard-bar-fill').forEach(b=>b.style.width=b.dataset.w+'%');},200);
+}
+
+/* ════════ FENÔMENOS ════════ */
+const FENOMENOS=[
+  {ico:'🌠',title:'Aurora Polar',layer:'Termosfera · 100–300 km',desc:'Partículas carregadas do vento solar colidem com átomos na termosfera, emitindo luz colorida. Verdes são do oxigênio a 100–150 km; vermelhos e azuis surgem em altitudes diferentes.',fun:'As auroras podem ser vistas de satélites como uma coroa brilhante ao redor dos polos.'},
+  {ico:'☄️',title:'Estrelas Cadentes',layer:'Mesosfera · 70–100 km',desc:'Fragmentos de rochas espaciais (meteoros) entram na atmosfera a velocidades de 11–72 km/s e se incendeiam pelo atrito com o ar rarefeito da mesosfera, gerando rastros luminosos.',fun:'A Terra intercepta cerca de 100 toneladas de material espacial por dia!'},
+  {ico:'⚡',title:'Raios e Tempestades',layer:'Troposfera · 0–12 km',desc:'A diferença de carga elétrica entre nuvens (cumulonimbus) e o solo provoca descargas elétricas gigantescas. Um raio pode atingir 30.000°C — 5× mais quente que a superfície do Sol.',fun:'Ocorrem ~1,4 bilhão de raios por ano na Terra, cerca de 44 por segundo.'},
+  {ico:'🌀',title:'Furacões',layer:'Troposfera · 0–15 km',desc:'Sistemas de baixa pressão que se formam em oceanos tropicais quentes. O ar quente úmido sobe em espiral, criando ventos devastadores e chuvas torrenciais que podem se estender por centenas de km.',fun:'O "olho" do furacão é um reduto de calma — podendo ter apenas 30 km de diâmetro.'},
+  {ico:'🌤️',title:'Nuvens Noctilucentes',layer:'Mesosfera · 76–85 km',desc:'As nuvens mais altas do mundo. Formadas por cristais de gelo e poeira de meteoros, brilham com uma luz azul-prateada durante o crepúsculo de verão nos polos, iluminadas pelo Sol abaixo do horizonte.',fun:'Visíveis a olho nu apenas durante algumas semanas no verão polar.'},
+  {ico:'🌈',title:'Arco-Íris',layer:'Troposfera · 0–5 km',desc:'Luz solar refratada, dispersada e refletida internamente em gotículas de água da chuva. Cada cor (comprimento de onda) refrata em ângulo ligeiramente diferente, decompondo a luz branca em todo o espectro.',fun:'Um arco-íris completo é um círculo — vemos apenas metade do solo!'},
+  {ico:'📡',title:'Ionosfera',layer:'Termosfera · 60–1000 km',desc:'Região de partículas ionizadas pela radiação solar. Reflete as ondas de rádio de volta à Terra, permitindo comunicações AM de longa distância — essencial antes dos satélites.',fun:'A ionosfera "ressoa" com a Terra formando a cavidade de Schumann — frequência de ~7,83 Hz.'},
+  {ico:'🛡️',title:'Camada de Ozônio',layer:'Estratosfera · 20–30 km',desc:'Região de alta concentração de ozônio (O₃) que absorve 97–99% da radiação UV nociva do Sol. Sem ela, a vida na superfície seria impossível. Está se recuperando graças ao Protocolo de Montreal (1987).',fun:'Se toda a camada de ozônio fosse comprimida à pressão do nível do mar, teria apenas 3mm de espessura!'},
+];
+function initFenomenos(){
+  const grid=document.getElementById('fenGrid');
+  if(grid.children.length>0)return;
+  FENOMENOS.forEach(f=>{
+    const card=document.createElement('div');card.className='fcard';
+    card.innerHTML=`
+      <div class="fcard-header"><div class="fcard-ico">${f.ico}</div><div><div class="fcard-title">${f.title}</div><div class="fcard-layer">${f.layer}</div></div></div>
+      <div class="fcard-desc">${f.desc}</div>
+      <div class="fcard-fun">💡 ${f.fun}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ════════ QUIZ ════════ */
+const QUIZ=[
+  {q:'Qual é a camada mais próxima da superfície terrestre?',opts:['Estratosfera','Mesosfera','Troposfera','Termosfera'],a:2,exp:'A Troposfera é a camada mais baixa (0–12 km) onde vivemos e ocorre todo o clima.'},
+  {q:'Onde ocorrem as auroras boreais?',opts:['Estratosfera','Troposfera','Mesosfera','Termosfera'],a:3,exp:'As auroras ocorrem na Termosfera, entre 100 e 300 km de altitude.'},
+  {q:'Qual camada contém a camada de ozônio?',opts:['Exosfera','Mesosfera','Estratosfera','Termosfera'],a:2,exp:'A Estratosfera (12–50 km) abriga a camada de ozônio que protege da radiação UV.'},
+  {q:'Onde a maioria dos meteoros se desintegra?',opts:['Troposfera','Estratosfera','Mesosfera','Exosfera'],a:2,exp:'Na Mesosfera! O atrito com o ar a 70–100 km incendeia os meteoros, criando "estrelas cadentes".'},
+  {q:'Qual é a camada mais fria da atmosfera?',opts:['Exosfera','Mesosfera','Troposfera','Estratosfera'],a:1,exp:'A Mesosfera pode atingir −90°C no topo — é a camada mais fria de toda a atmosfera.'},
+  {q:'Qual gas é mais abundante na troposfera?',opts:['Oxigênio (O₂)','Argônio (Ar)','Nitrogênio (N₂)','Dióxido de Carbono (CO₂)'],a:2,exp:'O Nitrogênio (N₂) compõe ~78% da troposfera — e de toda a atmosfera inferior.'},
+  {q:'A que altitude orbita a Estação Espacial Internacional (ISS)?',opts:['~50 km','~200 km','~400 km','~1000 km'],a:2,exp:'A ISS orbita a ~400 km de altitude, dentro da Termosfera / Exosfera inferior.'},
+  {q:'Que fenômeno ocorre na Estratosfera que é essencial para a vida?',opts:['Formação de chuva','Filtragem UV pelo ozônio','Formação de auroras','Reflexão de ondas de rádio'],a:1,exp:'A camada de ozônio na Estratosfera absorve 97–99% da radiação UV nociva do Sol.'},
+  {q:'Qual camada não tem uma fronteira superior definida?',opts:['Troposfera','Estratosfera','Mesosfera','Exosfera'],a:3,exp:'A Exosfera se dissolve gradualmente no espaço interplanetário — sem fronteira definida.'},
+  {q:'A temperatura na Estratosfera... aumenta ou diminui com a altitude?',opts:['Diminui com a altitude','Permanece constante','Aumenta com a altitude','Varia aleatoriamente'],a:2,exp:'Diferente da Troposfera, a temperatura na Estratosfera AUMENTA com a altitude — pois o ozônio absorve radiação solar.'},
+];
+let qIdx=0,score=0,answered=false;
+function initQuiz(){qIdx=0;score=0;answered=false;renderQuiz();}
+function renderQuiz(){
+  const prog=document.getElementById('qProgress');
+  prog.innerHTML=QUIZ.map((_,i)=>`<div class="qp-dot ${i<qIdx?'done':i===qIdx?'current':''}"></div>`).join('');
+  const content=document.getElementById('quizContent');
+  if(qIdx>=QUIZ.length){
+    const pct=Math.round(score/QUIZ.length*100);
+    const msg=pct>=80?'🎉 Excelente! Você é um expert em atmosfera!':pct>=50?'👍 Bom trabalho! Continue estudando!':'📚 Continue explorando o site para aprender mais!';
+    content.innerHTML=`<div class="quiz-score show"><div class="score-big">${score}/${QUIZ.length}</div><div style="font-size:3rem;margin:8px 0">${pct>=80?'🏆':pct>=50?'⭐':'🌱'}</div><div class="score-msg">${msg}</div><button class="quiz-restart" onclick="initQuiz()">🔄 Jogar Novamente</button></div>`;
+    return;
+  }
+  const q=QUIZ[qIdx];
+  answered=false;
+  content.innerHTML=`
+    <div class="quiz-q-num">Questão ${qIdx+1} de ${QUIZ.length}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-opts">${q.opts.map((o,i)=>`<button class="qopt" onclick="answerQuiz(${i})">${o}</button>`).join('')}</div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+    <button class="quiz-next" id="qNext" onclick="nextQ()">Próxima ›</button>
+  `;
+}
+function answerQuiz(i){
+  if(answered)return;answered=true;
+  const q=QUIZ[qIdx];
+  const opts=document.querySelectorAll('.qopt');
+  opts.forEach((o,idx)=>{o.classList.add('disabled');if(idx===q.a)o.classList.add('correct');else if(idx===i)o.classList.add('wrong');});
+  const fb=document.getElementById('qFeedback');
+  if(i===q.a){score++;fb.className='quiz-feedback show ok';fb.textContent='✅ Correto! '+q.exp;}
+  else{fb.className='quiz-feedback show err';fb.textContent='❌ Incorreto. '+q.exp;}
+  document.getElementById('qNext').classList.add('show');
+}
+function nextQ(){qIdx++;renderQuiz();}
+
+/* ════════ INIT ════════ */
+updateAlt(0);
+</script>
+</body>
+</html>
